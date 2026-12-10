@@ -1,0 +1,11 @@
+{
+  "note": "Reference only: edit Python constants or notebook config cell. This file is not loaded.",
+  "INPUT_CSV": "parts.csv",
+  "OUTPUT_CSV": "rockauto_results.csv",
+  "HISTORY_CSV": "rockauto_history.csv",
+  "REQUEST_TIMEOUT": 30,
+  "SLEEP_RANGE_SEC": [
+    3,
+    7
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "project": "RockAutoScraper",
+  "prepared_date": "2026-12-10",
+  "source_files": [
+    {
+      "path": "RockAutoScraper/rockauto_scraper.py",
+      "sha256": "05dc3c04c6c9ceca6baafa011c618ce60860ca38a5d863ff5c417a418b3f627b"
+    },
+    {
+      "path": "RockAutoScraper/RockAutoScraper.ipynb",
+      "sha256": "3f3fddfba79bc66994876b52148772cfe3fe4d3bec77c7a5d9a394cbc65ee2a4"
+    }
+  ],
+  "originals_modified": false,
+  "scraper_behavior_changes": [],
+  "packaging_changes": [
+    "Source provenance comment references public documentation.",
+    "Notebook prose and machine metadata replaced; code cells unchanged and outputs empty.",
+    "New portable launchers, recreation docs, fictional examples and offline tests."
+  ]
+}

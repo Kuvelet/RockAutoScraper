@@ -1,0 +1,5 @@
+# Direct dependencies from the verified December 10, 2026 environment.
+requests==2.34.2
+beautifulsoup4==4.15.0
+lxml==6.2.1
+pandas==3.1.2

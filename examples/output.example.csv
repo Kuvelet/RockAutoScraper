@@ -1,0 +1,3 @@
+searched_partnum,source_url,manufacturer,manufacturer_number,category,details,price_raw,price_value,date
+DEMO-100,https://example.invalid/search?partnum=DEMO-100,Example Brand,DEMO-100,Example component,Example specification,$24.50,24.5,2026-01-15
+DEMO-100,https://example.invalid/search?partnum=DEMO-100,Alternate Brand,DEMO-100-ALT,Example component,Related listing,,,2026-01-15
