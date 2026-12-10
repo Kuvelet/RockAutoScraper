@@ -1,69 +1,58 @@
-# RockAuto Part Search & Price Collection
+# RockAuto Part Search & Price Scraping
 
-Collect manufacturer listings and prices for a list of part numbers, with a fresh results file for each run and a cumulative observation history.
+**A Python workflow that turns a list of part numbers into dated retailer listings, with prices, product details, and source links available for review.**
+
+Researching a part can mean reviewing several manufacturers and related listings. I built this scraper to collect that information consistently, keeping each search connected to the products it returned. The result is a current-run CSV and a cumulative observation history for spreadsheet review or later analysis.
 
 ## The business problem
 
-Researching parts across retailer listings involves more than copying a price. A search can return several brands and related part numbers, each with its own description and price. Keeping those details together makes the results easier to review and use in later pricing analysis.
-
-This project turns a list of part numbers into structured CSV records while retaining the distinction between the requested number and the number shown on each listing.
+A price alone is not enough to understand a parts listing. A researcher also needs the manufacturer, the number shown on the listing, its description, and the original page. A search can return several products, so recording only the requested number can obscure what was actually priced.
 
 ## What I built
 
-A Python scraper with a Jupyter notebook interface that searches RockAuto for each input part number and collects the returned manufacturer listings. Each observation includes the source URL, manufacturer, listed part number, category, details, price text, numeric price, and local calendar date.
+The scraper accepts a part-number list and collects manufacturer listings from each search page. Every row retains the searched number, listed manufacturer and part number, category, details, source URL, price text, numeric price, and local calendar date.
 
-For example, a search for `DEMO-100` might produce both `DEMO-100` and `DEMO-100-ALT`. Both remain visible so a reviewer can decide whether the second listing is relevant. These identifiers are fictional; the scraper does not establish that different numbers are interchangeable.
+When a search returns multiple manufacturers, each listing becomes its own row. Listings without a price remain visible with blank price fields. Two outputs support different review tasks:
 
-| Searched number | Listed number | Manufacturer | Numeric price |
-|---|---|---|---:|
-| DEMO-100 | DEMO-100 | Example Brand | 24.50 |
-| DEMO-100 | DEMO-100-ALT | Alternate Brand | — |
-
-Illustrative rows only. [Complete example](examples/output.example.csv).
+- **Current-run results:** listings collected during the latest run.
+- **Cumulative history:** observations appended across runs, including repeated searches.
 
 ## How it works
 
-1. Read the part-number list and start a new session results file.
-2. Request one search page for each nonblank input.
-3. Extract manufacturer listings and their associated fields from the HTML.
-4. Attach the searched number, source URL, and date.
-5. Append each nonempty result to both the session file and the cumulative history before moving to the next input.
+1. **Read the research list.** Load part numbers from CSV and process each nonblank input in order.
+2. **Retrieve the search page.** Build an encoded search URL and request its HTML, with a timeout and pauses between inputs.
+3. **Extract the listings.** Locate manufacturer rows, collect their identifiers and details, and retain both displayed and numeric prices.
+4. **Save the observations.** Add the searched number, URL, and date, then append the rows to both outputs before continuing.
 
-Repeated inputs and observations are retained. Each new run searches the input list again; the history is a record of observations, not a deduplicated product master.
+Each run searches the list again. Keeping repeated observations is intentional: the history records what was collected on each occasion, rather than treating a previously seen part as finished.
 
-## Technologies and design
+## Technologies and system design
 
 | Technology | Role |
 |---|---|
-| Python | Sequential workflow, input handling, and pacing |
-| Requests | Retrieve search-page HTML |
-| BeautifulSoup with lxml | Locate listing rows and extract their fields |
-| pandas and CSV | Shape the nine-column output and append results |
-| JupyterLab | Inspect and run the workflow in notebook cells |
+| Python | Coordinates searches, pacing, extraction, and saving |
+| Requests | Retrieves search-page HTML |
+| BeautifulSoup and lxml | Locate and read product-listing elements |
+| pandas and CSV | Organize the input and nine-column output |
+| JupyterLab | Provides the notebook interface alongside the Python script |
 
-```mermaid
-flowchart LR
-    A[Part-number CSV] --> B[HTTP search request]
-    B --> C[HTML listing extraction]
-    C --> D[Tagged observation rows]
-    D --> E[Current-run CSV]
-    D --> F[Cumulative history CSV]
-```
-
-Saving after each input reduces the amount of completed work held only in memory. The two output writes are separate operations, so this is not a transactional guarantee.
+The workflow connects **part-number input → HTML retrieval → listing extraction → current results and history**. Saving after each input keeps completed work from remaining only in memory.
 
 ## My contribution
 
-I defined the part-search workflow and refined the required fields, date format, and persistence behavior through iterative development with AI coding assistance. I chose to retain repeated observations, keep requested and listed part numbers separate, and save each part's results immediately. I also reviewed a small live sample to distinguish successful extraction from correct product matching.
+I defined the research workflow and refined its fields and saving behavior through development with AI coding assistance. My decisions included separating requested and listed identifiers, retaining repeated observations, using a date-only field, and saving each search's results immediately. I also reviewed a small live sample against its source pages to check how the records should be interpreted.
 
 ## Why it matters
 
-The output creates a traceable starting point for reviewing retailer listings and comparing observations over time. It brings the price, product description, searched identifier, and source together in one record. Price-change reporting and cross-retailer normalization are potential downstream uses; they are not implemented here. No measured time savings or commercial impact are claimed.
+The output gives price research a traceable starting point: a reviewer can filter listings, inspect descriptions, and return to the source page. Product equivalence still requires review, and displayed totals can include a core charge—a deposit refunded when the old part is returned. Keeping the original identifiers and price text supports that review before observations are used in comparisons.
 
-## Current status and limitations
+## Current scope
 
-A December 10, 2026 live test of three queries produced 12 listings: nine with prices and three whose source listings said out of stock. This bounded test does not establish large-batch reliability or exact product matching. No new live scrape was performed while preparing this repository.
+The repository contains the complete script and notebook, documentation, and offline tests. A December 10, 2026 three-query live check collected **12 listings: nine priced and three whose source rows indicated out of stock**. The public suite has **12 passing offline tests** covering extraction, output handling, repeated inputs, and failure behavior. This evidence describes the checked sample and software behavior; it does not establish large-batch coverage or current website compatibility.
 
-Prices can include core charges, and the CSV has no currency or availability column. Missing prices remain blank. The parser has known next-row and number-format limitations. The previous session file is removed before input validation, failed searches leave no status row, and history writes are not transactional. These behaviors remain visible in the source and [technical notes](docs/RECREATE.md).
+## Technical review
 
-The repository contains the complete script, notebook, fictional examples, and offline tests. [Validation evidence](docs/VALIDATION.md), [source provenance](docs/PROVENANCE.md), and [recreation documentation](docs/RECREATE.md) provide the supporting detail.
+- [Scraper implementation](rockauto_scraper.py) and [notebook](RockAutoScraper.ipynb)
+- [Validation evidence](docs/VALIDATION.md) and [documented implementation behavior](docs/RECREATE.md#known-behavior-and-review-points)
+- [Source provenance and public adaptations](docs/PROVENANCE.md)
+- [The five-site collection project](https://kuvelet.github.io/portfolio/scraping/)
