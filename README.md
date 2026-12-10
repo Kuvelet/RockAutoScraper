@@ -27,10 +27,6 @@ The script requests each search page, extracts its manufacturer rows, and append
 
 I defined the input and output fields, separated requested and listed identifiers, and refined incremental saving and repeated-search behavior. Development used AI coding assistance, with a small live sample reviewed against the source pages.
 
-## Verification
-
-Recorded validation includes 12 passing offline tests for extraction, file handling, repeated inputs, and failure behavior. A December 10, 2026 check used three queries and returned 12 listings: nine priced and three marked out of stock at the source. These checks cover the documented cases, not current compatibility with every search result.
-
 ## References
 
 - [Python source](rockauto_scraper.py) and [notebook](RockAutoScraper.ipynb)
